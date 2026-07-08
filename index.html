@@ -1,0 +1,558 @@
+<title>Glootie Productions · F&B Discovery</title>
+<style>
+  :root {
+    --ground: #FBFAF8;
+    --surface: #FFFFFF;
+    --ink: #1C1F26;
+    --muted: #6B6F76;
+    --faint: #9A9DA3;
+    --accent: #B5502E;
+    --accent-soft: #F3E4DC;
+    --line: #E4E0D9;
+    --field-bg: #FFFFFF;
+    --field-border: #D8D3CA;
+    --field-focus: #B5502E;
+    --star: #C08A2D;
+    --shadow: 0 1px 2px rgba(28,31,38,.04), 0 8px 24px rgba(28,31,38,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #16171A; --surface: #1D1F23; --ink: #ECE9E3; --muted: #A2A6AD;
+      --faint: #74777D; --accent: #E08B67; --accent-soft: #33211A; --line: #2E3035;
+      --field-bg: #232529; --field-border: #3A3D43; --field-focus: #E08B67;
+      --star: #D6A94E;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #FBFAF8; --surface: #FFFFFF; --ink: #1C1F26; --muted: #6B6F76;
+    --faint: #9A9DA3; --accent: #B5502E; --accent-soft: #F3E4DC; --line: #E4E0D9;
+    --field-bg: #FFFFFF; --field-border: #D8D3CA; --field-focus: #B5502E; --star: #C08A2D;
+    --shadow: 0 1px 2px rgba(28,31,38,.04), 0 8px 24px rgba(28,31,38,.05);
+  }
+  :root[data-theme="dark"] {
+    --ground: #16171A; --surface: #1D1F23; --ink: #ECE9E3; --muted: #A2A6AD;
+    --faint: #74777D; --accent: #E08B67; --accent-soft: #33211A; --line: #2E3035;
+    --field-bg: #232529; --field-border: #3A3D43; --field-focus: #E08B67; --star: #D6A94E;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 170px; }
+
+  /* Header */
+  header { padding: 68px 0 36px; border-bottom: 1px solid var(--line); }
+  .brandmark { display: flex; align-items: center; gap: 13px; margin: 0 0 20px; }
+  .mascot {
+    width: 50px; height: 50px; flex-shrink: 0;
+    image-rendering: pixelated;
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0; line-height: 1.5;
+  }
+  .eyebrow .brand { display: block; font-weight: 700; }
+  .eyebrow .brand-line { display: block; color: var(--muted); font-weight: 600; opacity: .9; }
+  h1.title {
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600;
+    font-size: clamp(32px, 6vw, 46px); line-height: 1.08; letter-spacing: -.01em;
+    margin: 0 0 20px; text-wrap: balance;
+  }
+  .lede { font-size: 17px; color: var(--muted); max-width: 60ch; margin: 0 0 26px; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center;
+    font-size: 13.5px; color: var(--muted); margin: 22px 0 4px;
+  }
+  .legend .tag { margin-right: 6px; }
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; margin-top: 30px;
+  }
+  @media (max-width: 560px) { .meta-grid { grid-template-columns: 1fr; } }
+  .meta-item label {
+    display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--faint); font-weight: 600; margin-bottom: 6px;
+  }
+  .meta-item input {
+    width: 100%; background: var(--field-bg); border: 1px solid var(--field-border);
+    border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 15px; color: var(--ink);
+  }
+  .meta-item input:focus {
+    outline: none; border-color: var(--field-focus); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Filter toggle */
+  .filterbar {
+    display: flex; align-items: center; gap: 12px; margin-top: 28px;
+    padding: 12px 16px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .filterbar .ftext { font-size: 14px; color: var(--muted); flex: 1; }
+  .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch .track {
+    width: 42px; height: 24px; background: var(--field-border); border-radius: 999px;
+    transition: background .15s; flex-shrink: 0;
+  }
+  .switch .knob {
+    position: absolute; left: 3px; top: 3px; width: 18px; height: 18px;
+    background: #fff; border-radius: 50%; transition: transform .15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track + .knob { transform: translateX(18px); }
+  .switch input:focus-visible + .track { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+
+  /* Sections */
+  section { margin-top: 54px; }
+  section.hidden-empty { display: none; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+  .sec-num {
+    font-family: Georgia, serif; font-size: 15px; color: var(--accent); font-weight: 600;
+    font-variant-numeric: tabular-nums; min-width: 2.4ch;
+  }
+  h2.sec-title {
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600;
+    font-size: 25px; letter-spacing: -.01em; margin: 0; line-height: 1.2;
+  }
+  .sec-sub { color: var(--muted); font-size: 15px; margin: 0 0 4px calc(2.4ch + 16px); }
+  .sec-rule { height: 1px; background: var(--line); margin: 20px 0 4px calc(2.4ch + 16px); }
+
+  .grp-label {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--faint); font-weight: 700; margin: 34px 0 4px calc(2.4ch + 16px);
+  }
+  .grp-label.gone { display: none; }
+
+  .q { margin: 22px 0 0 calc(2.4ch + 16px); }
+  .q.hidden { display: none; }
+  @media (max-width: 560px) {
+    .sec-sub, .sec-rule, .grp-label, .q { margin-left: 0; }
+  }
+  .q .qtext {
+    display: flex; gap: 10px; font-size: 16px; font-weight: 500;
+    margin-bottom: 9px; align-items: baseline;
+  }
+  .q .qnum {
+    color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; flex-shrink: 0;
+  }
+  .q .qbody { flex: 1; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: 5px; vertical-align: middle; margin-right: 8px;
+    white-space: nowrap;
+  }
+  .tag.ess { color: var(--star); border: 1px solid color-mix(in srgb, var(--star) 45%, transparent); }
+  .tag.opt { color: var(--faint); border: 1px solid var(--field-border); }
+  .q .hint {
+    display: block; font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 4px;
+  }
+  textarea {
+    width: 100%; min-height: 60px; background: var(--field-bg);
+    border: 1px solid var(--field-border); border-radius: 10px; padding: 12px 14px;
+    font: inherit; font-size: 15.5px; color: var(--ink); resize: vertical; line-height: 1.5;
+    transition: border-color .12s, box-shadow .12s;
+  }
+  textarea::placeholder { color: var(--faint); }
+  textarea:focus {
+    outline: none; border-color: var(--field-focus); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .flag {
+    margin: 22px 0 0 calc(2.4ch + 16px); padding: 14px 16px; background: var(--accent-soft);
+    border-radius: 10px; font-size: 14px; color: var(--ink); line-height: 1.5;
+  }
+  .flag strong { color: var(--accent); }
+  @media (max-width: 560px) { .flag { margin-left: 0; } }
+
+  /* Action bar */
+  .actionbar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line); padding: 14px 24px; z-index: 20;
+  }
+  .actionbar-inner {
+    max-width: 760px; margin: 0 auto; display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+  }
+  .actionbar .note { font-size: 13px; color: var(--muted); margin: 0; }
+  .btn {
+    appearance: none; border: none; background: var(--accent); color: #fff; font: inherit;
+    font-weight: 600; font-size: 15px; padding: 12px 22px; border-radius: 10px; cursor: pointer;
+    box-shadow: var(--shadow); transition: transform .08s, filter .12s; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .btn-row { display: flex; gap: 10px; align-items: center; }
+  .btn-ghost {
+    background: transparent; color: var(--accent);
+    border: 1px solid var(--field-border); box-shadow: none;
+  }
+  .btn-ghost:hover { filter: none; background: var(--accent-soft); }
+  @media (max-width: 560px) {
+    .actionbar-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+    .actionbar .note { text-align: center; }
+    .btn-row { justify-content: stretch; }
+    .btn-row .btn { flex: 1; text-align: center; }
+  }
+
+  footer {
+    margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line);
+    color: var(--faint); font-size: 13px;
+  }
+  footer .foot-thanks { margin: 0 0 12px; color: var(--muted); }
+  footer .foot-wink { margin: 0; font-size: 12.5px; }
+  footer .foot-wink .wink { font-style: italic; opacity: .85; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brandmark">
+      <svg class="mascot" viewBox="0 0 32 32" role="img" aria-label="Glootie Productions" shape-rendering="crispEdges">
+        <!-- original pixel-art alien-in-a-UFO mascot -->
+        <!-- dome + alien -->
+        <g fill="#1c1c1c">
+          <!-- dome outline -->
+          <rect x="12" y="3" width="8" height="1"/>
+          <rect x="10" y="4" width="2" height="1"/><rect x="20" y="4" width="2" height="1"/>
+          <rect x="9" y="5" width="1" height="9"/><rect x="22" y="5" width="1" height="9"/>
+        </g>
+        <!-- glass dome -->
+        <g fill="#bfe8ff">
+          <rect x="12" y="4" width="8" height="1"/>
+          <rect x="10" y="5" width="12" height="9"/>
+        </g>
+        <!-- alien body (green) -->
+        <g fill="#3fb84a">
+          <rect x="13" y="6" width="6" height="1"/>
+          <rect x="12" y="7" width="8" height="3"/>
+          <rect x="13" y="10" width="6" height="1"/>
+        </g>
+        <!-- alien eyes (4, white with dark pupils) -->
+        <g fill="#ffffff"><rect x="13" y="7" width="2" height="2"/><rect x="17" y="7" width="2" height="2"/></g>
+        <g fill="#1c1c1c"><rect x="14" y="8" width="1" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="18" y="7" width="1" height="1"/></g>
+        <!-- alien torso -->
+        <g fill="#2f7fd6"><rect x="14" y="11" width="4" height="2"/></g>
+
+        <!-- saucer body: top rim meets dome base at y=14 -->
+        <g fill="#1c1c1c">
+          <rect x="6" y="14" width="20" height="1"/>
+          <rect x="4" y="15" width="2" height="1"/><rect x="26" y="15" width="2" height="1"/>
+          <rect x="2" y="16" width="2" height="1"/><rect x="28" y="16" width="2" height="1"/>
+          <rect x="1" y="17" width="1" height="2"/><rect x="30" y="17" width="1" height="2"/>
+          <rect x="2" y="19" width="2" height="1"/><rect x="28" y="19" width="2" height="1"/>
+          <rect x="4" y="20" width="3" height="1"/><rect x="25" y="20" width="3" height="1"/>
+          <rect x="7" y="21" width="18" height="1"/>
+        </g>
+        <g fill="#e23b34">
+          <rect x="6" y="15" width="20" height="1"/>
+          <rect x="4" y="16" width="24" height="1"/>
+          <rect x="2" y="17" width="28" height="2"/>
+          <rect x="4" y="19" width="24" height="1"/>
+          <rect x="7" y="20" width="18" height="1"/>
+        </g>
+        <!-- saucer rim lights (white) -->
+        <g fill="#ffffff">
+          <rect x="4" y="17" width="2" height="1"/>
+          <rect x="8" y="17" width="2" height="1"/>
+          <rect x="12" y="17" width="2" height="1"/>
+          <rect x="16" y="17" width="2" height="1"/>
+          <rect x="20" y="17" width="2" height="1"/>
+          <rect x="24" y="17" width="2" height="1"/>
+        </g>
+        <!-- landing legs -->
+        <g fill="#1c1c1c">
+          <rect x="10" y="22" width="1" height="6"/><rect x="8" y="28" width="3" height="1"/>
+          <rect x="21" y="22" width="1" height="6"/><rect x="21" y="28" width="3" height="1"/>
+        </g>
+      </svg>
+      <p class="eyebrow"><span class="brand">Glootie Productions</span><span class="brand-line">F&amp;B Product Discovery</span></p>
+    </div>
+    <h1 class="title">Before we build anything, help us understand your business.</h1>
+    <p class="lede">This questionnaire covers the two apps you have in mind — a margin advisor and an AI ordering assistant — plus the practical realities (integrations, data, support) that decide whether software like this succeeds. Answer what you can; a candid "not sure yet" is genuinely useful.</p>
+    <p class="legend">
+      <span><span class="tag ess">★ ESSENTIAL</span>answer these first</span>
+      <span><span class="tag opt">☆ IF YOU HAVE TIME</span>helpful, but optional</span>
+    </p>
+    <div class="filterbar">
+      <span class="ftext">Short on time? Show only the essential questions.</span>
+      <label class="switch" title="Show essential questions only">
+        <input type="checkbox" id="essOnly" />
+        <span class="track"></span><span class="knob"></span>
+      </label>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <label for="m-name">Your name</label>
+        <input id="m-name" type="text" autocomplete="name" />
+      </div>
+      <div class="meta-item">
+        <label for="m-company">Business / brand</label>
+        <input id="m-company" type="text" autocomplete="organization" />
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 01 — FOUNDATIONS -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Foundations</h2></div>
+    <p class="sec-sub">The big-picture context that shapes both apps.</p>
+    <div class="sec-rule"></div>
+
+    <p class="grp-label">Business &amp; goals</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">1.</span><span class="qbody"><span class="tag ess">★</span>What does your F&amp;B business look like today?<span class="hint">Single outlet, multi-outlet chain, franchise, central kitchen, cloud kitchen, or a mix?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">2.</span><span class="qbody"><span class="tag ess">★</span>What's the single biggest problem you're trying to solve — and how would you measure success 6–12 months after launch?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">3.</span><span class="qbody"><span class="tag ess">★</span>Is this for your own operations, or a product you intend to sell to <em>other</em> F&amp;B businesses?<span class="hint">This one answer changes almost everything about how we build it.</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">4.</span><span class="qbody"><span class="tag ess">★</span>What's your budget range and target timeline? Any hard deadline (investor demo, store opening, funding round)?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">5.</span><span class="qbody"><span class="tag opt">☆</span>What have you tried before to solve this — spreadsheets, another tool, an agency — and why didn't it stick?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Users &amp; access</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">6.</span><span class="qbody"><span class="tag ess">★</span>Who are the intended users of each app?<span class="hint">Owner, finance, marketing manager, floor staff, end customers…</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">7.</span><span class="qbody"><span class="tag ess">★</span>Roughly how many users and how many locations — at launch, versus in a year?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">8.</span><span class="qbody"><span class="tag ess">★</span>What roles exist, and what should each be allowed to see and do?<span class="hint">Especially: who is allowed to see financials and margins?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">9.</span><span class="qbody"><span class="tag ess">★</span>Web app, mobile app (iOS/Android), or both? Do staff use their own phones or shared devices?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">10.</span><span class="qbody"><span class="tag opt">☆</span>How tech-comfortable are the everyday users? Any who'd struggle with a new app?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Data, legal &amp; regions</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">11.</span><span class="qbody"><span class="tag ess">★</span>Where does your data live today, who controls it, and is there any data you legally cannot store or move?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">12.</span><span class="qbody"><span class="tag ess">★</span>Which regions and currencies must we support? Any local tax or compliance rules?<span class="hint">GST, VAT, PDPA/GDPR, PCI for payments…</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">13.</span><span class="qbody"><span class="tag opt">☆</span>Who owns the finished code and IP — you, us, or shared? Any preference on that arrangement?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+  </section>
+
+  <!-- SECTION 02 — INTEGRATIONS -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Systems &amp; Integrations</h2></div>
+    <p class="sec-sub">The tools we'll need to connect to — often the biggest source of surprises.</p>
+    <div class="sec-rule"></div>
+
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">14.</span><span class="qbody"><span class="tag ess">★</span>Which POS system do you use — exact brand and version?<span class="hint">e.g. Square, Toast, StoreHub, Lightspeed, Revel. Do you know if it has an API or export?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">15.</span><span class="qbody"><span class="tag ess">★</span>Which delivery platforms do you sell on?<span class="hint">GrabFood, foodpanda, Deliveroo, UberEats… and do you have merchant/API access to each?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">16.</span><span class="qbody"><span class="tag ess">★</span>What do you use for accounting and inventory?<span class="hint">Xero, QuickBooks, a supplier portal, spreadsheets…</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">17.</span><span class="qbody"><span class="tag opt">☆</span>Any loyalty, CRM, reservation, or marketing tools in the mix?<span class="hint">Mailchimp, a loyalty app, Chope/SevenRooms, Meta Business…</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">18.</span><span class="qbody"><span class="tag opt">☆</span>Are you open to switching any of these tools, or must the new app fit around them as-is?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">19.</span><span class="qbody"><span class="tag opt">☆</span>Who administers these systems — you, a staff member, or an external vendor we'd coordinate with?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <div class="flag"><strong>Why we ask:</strong> Both apps depend on pulling data out of your POS and delivery platforms. Some of these systems have clean APIs; others only allow manual CSV exports. Knowing exactly which ones you use is the single most useful thing for an accurate estimate.</div>
+  </section>
+
+  <!-- SECTION 03 — MARGIN ADVISOR -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Product One — Margin Advisor</h2></div>
+    <p class="sec-sub">The app that flags low margins and reallocates budget toward marketing.</p>
+    <div class="sec-rule"></div>
+
+    <p class="grp-label">Purpose &amp; scope</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">20.</span><span class="qbody"><span class="tag ess">★</span>At what level should it flag "margins too low"?<span class="hint">Per menu item, per category, per outlet, per daypart, per channel (dine-in vs delivery)?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">21.</span><span class="qbody"><span class="tag ess">★</span>What defines "too low"? A fixed threshold, a target margin %, an industry benchmark, or something the app should learn over time?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">22.</span><span class="qbody"><span class="tag ess">★</span>What does "allocate margins for marketing" mean concretely?<span class="hint">Recommend a budget from surplus margin, suggest which items to promote, or auto-adjust ad spend?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">23.</span><span class="qbody"><span class="tag opt">☆</span>How do you think about "marketing" today — paid ads, promotions/discounts, loyalty, all of it? What counts?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Cost &amp; revenue data</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">24.</span><span class="qbody"><span class="tag ess">★</span>Do you have reliable cost data per item — recipe costing, portion sizes, wastage? How is it maintained, and how current is it?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">25.</span><span class="qbody"><span class="tag ess">★</span>Where does sales/revenue data come from — can we get it automatically via POS/API, or is it a manual export?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">26.</span><span class="qbody"><span class="tag ess">★</span>How should the margin be calculated?<span class="hint">Just food cost, or also labour, packaging, delivery commissions, rent allocation? Gross vs net margin?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">27.</span><span class="qbody"><span class="tag ess">★</span>How are combos, set meals, and modifiers/add-ons priced and costed?<span class="hint">These often break simple margin math — a burger with extra cheese, a bundle deal, etc.</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">28.</span><span class="qbody"><span class="tag opt">☆</span>How should tax, service charge, and existing discounts/promotions factor into the margin?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">29.</span><span class="qbody"><span class="tag opt">☆</span>Do costs fluctuate (seasonal ingredients, supplier price changes)? How should the app handle that?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">30.</span><span class="qbody"><span class="tag opt">☆</span>Do you already track marketing spend and results (ROAS)? On which channels?<span class="hint">Meta, Google, delivery-platform ads, loyalty…</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Output &amp; action</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">31.</span><span class="qbody"><span class="tag ess">★</span>Should the app just <em>advise</em> (dashboards, reports), or also <em>act</em> — push a promotion, change a price, move ad budget?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">32.</span><span class="qbody"><span class="tag opt">☆</span>How often should insights refresh — real-time, daily, weekly?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">33.</span><span class="qbody"><span class="tag opt">☆</span>Who acts on the recommendations, and does anything need an approval step before it changes?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">34.</span><span class="qbody"><span class="tag opt">☆</span>Do you have historical data we can use to validate recommendations, or are we starting cold?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">35.</span><span class="qbody"><span class="tag opt">☆</span>How much do you want to <em>understand why</em> a recommendation was made vs. just trust it? Any need to override or ignore suggestions?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <div class="flag"><strong>Why we ask:</strong> This app is only as good as your cost data. If item costing is rough, out of date, or doesn't account for modifiers and combos, that's the first thing we'll need to solve — so it helps to be candid about the true state of it.</div>
+  </section>
+
+  <!-- SECTION 04 — AI ORDERING -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Product Two — AI Ordering Assistant</h2></div>
+    <p class="sec-sub">The chat-based ordering app that learns each customer's usual behaviour and spending.</p>
+    <div class="sec-rule"></div>
+
+    <p class="grp-label">Purpose &amp; scope</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">36.</span><span class="qbody"><span class="tag ess">★</span>Where does the customer use this?<span class="hint">Website, mobile app, WhatsApp, in-store kiosk, QR code at the table…</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">37.</span><span class="qbody"><span class="tag ess">★</span>Is it primarily for ordering, for recommendations/upsell, for support — or all three?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">38.</span><span class="qbody"><span class="tag ess">★</span>Should it complete the full transaction (menu → cart → payment → kitchen), or hand off to an existing ordering/POS system at some point?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">39.</span><span class="qbody"><span class="tag opt">☆</span>What does a great outcome feel like for the customer — faster ordering, feeling known, discovering new dishes, spending more?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Personalization &amp; data</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">40.</span><span class="qbody"><span class="tag ess">★</span>What customer data do you already have, and where?<span class="hint">Loyalty, past orders, CRM — this is what powers the personalization.</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">41.</span><span class="qbody"><span class="tag ess">★</span>How do you identify a returning customer? Login, phone number, loyalty ID, guest checkout?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">42.</span><span class="qbody"><span class="tag ess">★</span>How personalized should it get — and where's the line?<span class="hint">"You usually order X" is helpful; too much can feel invasive, and carries privacy implications.</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">43.</span><span class="qbody"><span class="tag ess">★</span>How long should customer data be kept, and how do you handle consent and a customer asking to be forgotten?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Behaviour &amp; safety</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">44.</span><span class="qbody"><span class="tag ess">★</span>How should allergens and dietary info be handled?<span class="hint">This carries real legal liability — getting a "nut-free" claim wrong is serious.</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">45.</span><span class="qbody"><span class="tag ess">★</span>What should it do when it doesn't know something or gets it wrong? Fall back to a human, a menu, a phone number?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">46.</span><span class="qbody"><span class="tag opt">☆</span>Do you sell age-restricted items (alcohol)? How should age be verified?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">47.</span><span class="qbody"><span class="tag opt">☆</span>What tone and personality should the bot have — and does it need multiple languages or dialects?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">48.</span><span class="qbody"><span class="tag opt">☆</span>Should it actively upsell/cross-sell? How aggressive is too aggressive for your brand?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <p class="grp-label">Ordering operations</p>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">49.</span><span class="qbody"><span class="tag ess">★</span>How are menu changes, specials, and sold-out items managed today — and how should the bot stay in sync?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">50.</span><span class="qbody"><span class="tag ess">★</span>Payments — which providers, and should the bot handle payment or redirect to a payment page?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">51.</span><span class="qbody"><span class="tag ess">★</span>After an order is placed, how does it reach the kitchen/staff — and how are order errors handled?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">52.</span><span class="qbody"><span class="tag opt">☆</span>How are order changes, cancellations, and refunds handled?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">53.</span><span class="qbody"><span class="tag opt">☆</span>Do you need pickup vs delivery vs dine-in options, scheduled orders, or group/table orders?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">54.</span><span class="qbody"><span class="tag opt">☆</span>Any accessibility needs for customers (screen readers, larger text, voice)?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+
+    <div class="flag"><strong>Why we ask:</strong> "Usual spending" personalization touches personal data, and allergen/age handling carries real liability — so privacy and safety shape how we design this from day one, rather than being retrofitted later.</div>
+  </section>
+
+  <!-- SECTION 05 — RELIABILITY & SUPPORT -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Reliability &amp; Support</h2></div>
+    <p class="sec-sub">What "production-ready" means for you, and who keeps it running.</p>
+    <div class="sec-rule"></div>
+
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">55.</span><span class="qbody"><span class="tag ess">★</span>When is the app busiest, and what's the worst-case load?<span class="hint">Friday dinner rush, a promo going viral — what must it survive?</span></span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">56.</span><span class="qbody"><span class="tag ess">★</span>What happens if it goes down during service? How much downtime is tolerable, and is there a manual fallback?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">57.</span><span class="qbody"><span class="tag opt">☆</span>Does it need to work offline or with patchy in-store WiFi?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">58.</span><span class="qbody"><span class="tag ess">★</span>Who maintains and supports this after launch — you, your staff, or us on a retainer?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">59.</span><span class="qbody"><span class="tag opt">☆</span>Who fields a problem at 8pm on a Saturday, and what response time would you expect from us?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">60.</span><span class="qbody"><span class="tag opt">☆</span>What training or documentation will your team need to actually adopt this?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+  </section>
+
+  <!-- SECTION 06 — PRIORITIES -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Priorities</h2></div>
+    <p class="sec-sub">Helping us decide what to build first, and what "done" looks like.</p>
+    <div class="sec-rule"></div>
+
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">61.</span><span class="qbody"><span class="tag ess">★</span>If you could only launch <em>one</em> of the two apps first, which delivers more value — and why?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">62.</span><span class="qbody"><span class="tag ess">★</span>Within that first app, what's the smallest version that would still be genuinely useful to you?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="1"><div class="qtext"><span class="qnum">63.</span><span class="qbody"><span class="tag ess">★</span>What would make you consider this project a failure?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">64.</span><span class="qbody"><span class="tag opt">☆</span>Where do you picture this in two years? Are we building a quick win or the foundation of something bigger?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">65.</span><span class="qbody"><span class="tag opt">☆</span>Any competitor apps or tools you like — or dislike — that we should look at as a reference?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">66.</span><span class="qbody"><span class="tag opt">☆</span>Who has final sign-off on decisions, and who else should we be talking to?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+    <div class="q" data-ess="0"><div class="qtext"><span class="qnum">67.</span><span class="qbody"><span class="tag opt">☆</span>Anything else on your mind that we haven't asked about?</span></div><textarea placeholder="Type your answer…"></textarea></div>
+  </section>
+
+  <footer>
+    <p class="foot-thanks">Thanks for taking the time — the more specific you can be, the sharper the proposal we can bring back to you.</p>
+    <p class="foot-wink">Glootie Productions · <span class="wink">Our first advice is usually “don't develop an app.” But if you're going to — we'd rather it be a good one.</span></p>
+  </footer>
+</div>
+
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <p class="note" id="statusnote">Answers stay on this page until you send them.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="copy" type="button">Copy answers</button>
+      <button class="btn" id="send" type="button">Email my answers ↗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var RECIPIENT = "eernest.koh@gmail.com";
+
+    // auto-grow textareas
+    function grow(el) { el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; }
+    document.querySelectorAll("textarea").forEach(function (a) {
+      a.addEventListener("input", function () { grow(a); });
+    });
+
+    // essential-only filter
+    var essOnly = document.getElementById("essOnly");
+    function applyFilter() {
+      var on = essOnly.checked;
+      document.querySelectorAll(".q").forEach(function (q) {
+        var isEss = q.getAttribute("data-ess") === "1";
+        q.classList.toggle("hidden", on && !isEss);
+      });
+      // hide group labels and sections that ended up with no visible questions
+      document.querySelectorAll("section").forEach(function (sec) {
+        // group labels: hide if no visible .q follows before next label
+        var kids = Array.prototype.slice.call(sec.children);
+        var labels = sec.querySelectorAll(".grp-label");
+        labels.forEach(function (lbl) {
+          var n = lbl.nextElementSibling, anyVisible = false;
+          while (n && !n.classList.contains("grp-label")) {
+            if (n.classList.contains("q") && !n.classList.contains("hidden")) { anyVisible = true; break; }
+            n = n.nextElementSibling;
+          }
+          lbl.classList.toggle("gone", !anyVisible);
+        });
+      });
+    }
+    essOnly.addEventListener("change", applyFilter);
+
+    function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+
+    function buildBody() {
+      var lines = [];
+      var name = val("m-name"), company = val("m-company");
+      lines.push("GLOOTIE PRODUCTIONS — F&B DISCOVERY ANSWERS");
+      lines.push("=============================================");
+      if (name) lines.push("Name: " + name);
+      if (company) lines.push("Business: " + company);
+      document.querySelectorAll("section").forEach(function (sec) {
+        var title = sec.querySelector(".sec-title"), secnum = sec.querySelector(".sec-num");
+        lines.push("");
+        lines.push("── " + (secnum ? secnum.textContent + "  " : "") + (title ? title.textContent : "") + " ──");
+        lines.push("");
+        sec.querySelectorAll(".q").forEach(function (q) {
+          var num = q.querySelector(".qnum");
+          var bodyEl = q.querySelector(".qbody");
+          // question text without the tag glyph
+          var clone = bodyEl.cloneNode(true);
+          var t = clone.querySelector(".tag"); if (t) t.remove();
+          var qtext = (num ? num.textContent + " " : "") + clone.textContent.replace(/\s+/g, " ").trim();
+          var ans = q.querySelector("textarea");
+          lines.push("Q" + qtext);
+          lines.push("A: " + (ans ? ans.value.trim() : ""));
+          lines.push("");
+        });
+      });
+      return lines.join("\n");
+    }
+
+    function subjectLine() {
+      var name = val("m-name"), company = val("m-company");
+      return "F&B Discovery Answers" + (company ? " — " + company : (name ? " — " + name : ""));
+    }
+
+    var statusEl = document.getElementById("statusnote");
+    function flash(msg) { if (statusEl) { statusEl.textContent = msg; statusEl.style.color = "var(--accent)"; } }
+
+    document.getElementById("send").addEventListener("click", function () {
+      var href = "mailto:" + encodeURIComponent(RECIPIENT) +
+        "?subject=" + encodeURIComponent(subjectLine()) +
+        "&body=" + encodeURIComponent(buildBody());
+      window.location.href = href;
+      flash("Opening your email app… if nothing happens, use “Copy answers” instead.");
+    });
+
+    document.getElementById("copy").addEventListener("click", function () {
+      var text = "To: " + RECIPIENT + "\nSubject: " + subjectLine() + "\n\n" + buildBody();
+      function done() { flash("Copied — now paste it into an email or message to us."); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch (e) { flash("Couldn't copy automatically — select all and copy manually."); }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    });
+  })();
+</script>
